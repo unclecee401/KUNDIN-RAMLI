@@ -10,7 +10,6 @@
   <title>Kundin Binciken Ramli</title>
 
   <script>
-    // 1. Web App Manifest a cikin fayil guda (SVG icon mai launi na Gold & Purple)
     const svgIcon = encodeURIComponent(
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
         <rect width="512" height="512" rx="96" fill="#0a0a0c"/>
@@ -23,7 +22,7 @@
     const manifestData = {
       name: "Kundin Binciken Ramli",
       short_name: "Kundin Ramli",
-      description: "Manhajar binciken ilimin Ramli ta offline (AdvanceIT 2024-2026 By OIM)",
+      description: "Manhajar binciken ilimin Ramli (AdvanceIT 2024-2026 By OIM)",
       start_url: "./",
       scope: "./",
       display: "standalone",
@@ -82,17 +81,30 @@
     }
     .title-hero {
       text-align: center;
-      color: var(--gold);
+      color: var(--white);
       font-size: 28px;
       font-weight: 800;
-      line-height: 1.2;
-      margin-top: 12px;
+      line-height: 1.25;
+      margin-top: 8px;
     }
-    .stars-preview {
-      text-align: center;
-      color: var(--purple);
-      letter-spacing: 6px;
-      font-size: 18px;
+    .starlight-grid {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 2px;
+      width: 100%;
+      max-width: 380px;
+      margin: 4px auto;
+    }
+    .starlight-cell {
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .starlight-cell img {
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
     }
     .btn {
       border: none;
@@ -116,21 +128,50 @@
     .btn-small { padding: 8px 12px; font-size: 14px; border-radius: 8px; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .stack { display: flex; flex-direction: column; gap: 10px; }
-    .diamond-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 8px 0; }
-    .diamond {
+    .diamond-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      width: 88%;
+      margin: 6px auto;
+    }
+    .diamond-cell {
+      position: relative;
       aspect-ratio: 1 / 1;
-      border-radius: 14px;
-      background: linear-gradient(145deg, #241736, #14181d);
-      border: 1.5px solid rgba(255, 215, 0, 0.45);
-      color: var(--gold);
-      font-size: 20px;
-      font-weight: 800;
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
+      background: #12151a;
+      border: 1px solid rgba(255, 215, 0, 0.25);
     }
-    .diamond.picked { background: #0f1114; border-color: #2b2f36; color: #6b7280; cursor: default; }
+    .diamond-cell img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      transition: opacity 0.15s ease;
+    }
+    .diamond-num {
+      position: relative;
+      z-index: 2;
+      color: var(--white);
+      font-size: 20px;
+      font-weight: 800;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+    }
+    .diamond-cell.picked img,
+    .diamond-cell.picked .diamond-num {
+      opacity: 0;
+    }
+    .diamond-cell.picked {
+      cursor: default;
+      background: #0a0a0c;
+      border-color: #242830;
+    }
     .pyramid { display: flex; flex-direction: column; gap: 6px; }
     .row-8 { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
     .row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 0 16px; }
@@ -139,7 +180,7 @@
     .g-box {
       background: var(--dark);
       border: 1px solid rgba(255, 215, 0, 0.35);
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 6px 2px;
       text-align: center;
       cursor: pointer;
@@ -147,7 +188,7 @@
       font-size: 10px;
       line-height: 1.15;
     }
-    .g-dots { color: var(--white); font-weight: 700; white-space: pre-line; margin: 3px 0; }
+    .g-dots { color: var(--gold); font-weight: 700; white-space: pre-line; margin: 3px 0; }
     .card {
       background: var(--card);
       border-radius: 12px;
@@ -156,13 +197,29 @@
     }
     .gold { color: var(--gold); }
     .muted { color: var(--muted); font-size: 13px; }
-    .footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: auto; padding-top: 18px; }
+    .status-msg {
+      background: rgba(157, 78, 221, 0.18);
+      border: 1px solid var(--purple);
+      color: var(--white);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      text-align: center;
+    }
+    .footer { text-align: center; color: #666; font-size: 13px; margin-top: auto; padding-top: 16px; }
   </style>
 </head>
 <body>
   <div class="app" id="app"></div>
 
   <script>
+    const STARLIGHT_PATTERN = [
+      0,0,0,1,0,1,0,0,0,
+      0,0,0,0,1,0,0,0,0,
+      0,0,0,1,0,1,0,0,0,
+      0,0,0,0,1,0,0,0,0
+    ];
+
     const DICTIONARY_TAURARI = {
       "1111": { suna: "Dariki", halitte: "Sa'adu", hali: "kyau, daukaka da cikar buri bayyananne" },
       "2222": { suna: "Jama'a", halitte: "Sa'adu", hali: "yaduwa, taro da abubuwa masu daukar lokaci" },
@@ -223,6 +280,7 @@
       clicks: Array(16).fill(0),
       gidaje: {},
       selectedHouse: 1,
+      statusMsg: "",
       history: JSON.parse(localStorage.getItem("ramli_history_v1") || "[]"),
       deferredInstallPrompt: null,
       isInstalled: window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true
@@ -230,13 +288,13 @@
 
     const app = document.getElementById("app");
 
-    // 2. Service Worker a cikin fayil guda (Cache First + Offline Fallback)
     if ("serviceWorker" in navigator) {
       const swCode = `
-        const CACHE_NAME = "kundin-ramli-v1";
+        const CACHE_NAME = "kundin-ramli-v3";
+        const ASSETS = ["./", "./Starlight.png", "./diamond.png"];
         self.addEventListener("install", (event) => {
           event.waitUntil(
-            caches.open(CACHE_NAME).then((cache) => cache.addAll(["./"]))
+            caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS).catch(() => cache.add("./")))
           );
           self.skipWaiting();
         });
@@ -251,13 +309,13 @@
         self.addEventListener("fetch", (event) => {
           if (event.request.method !== "GET") return;
           event.respondWith(
-            caches.match(event.request).then((cached) => {
-              return cached || fetch(event.request).then((res) => {
+            fetch(event.request)
+              .then((res) => {
                 const copy = res.clone();
                 caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
                 return res;
-              }).catch(() => caches.match("./"));
-            })
+              })
+              .catch(() => caches.match(event.request).then((cached) => cached || caches.match("./")))
           );
         });
       `;
@@ -289,7 +347,7 @@
     }
 
     function dotsFor(code) {
-      return code.split("").map(c => c === "1" ? "  •  " : "•   •").join("\n");
+      return code.split("").map(c => c === "1" ? " 0 " : "0  0").join("\n");
     }
 
     function hadaSiffa(s1, s2) {
@@ -361,10 +419,58 @@
       ];
     }
 
-    function go(screen) { state.screen = screen; render(); }
+    function formatShareText() {
+      const blocks = buildInterpretation().map(([t, p]) => `${t}\n${p}`).join("\n\n");
+      return `KUNDIN BINCIKEN RAMLI\nRukuni: ${state.rukuni}\nTambaya: "${state.tambaya}"\n\n${blocks}\n\nLink: ${window.location.href}`;
+    }
+
+    async function shareResult() {
+      const text = formatShareText();
+      if (!navigator.onLine) {
+        state.statusMsg = "Babu internet a yanzu. Kunna data/Wi-Fi sannan ka sake taba Share.";
+        render();
+        return;
+      }
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "Kundin Binciken Ramli", text, url: window.location.href });
+          state.statusMsg = "An raba sakamakon cikin nasara.";
+          render();
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+      state.statusMsg = "An bude WhatsApp domin aikawa.";
+      render();
+    }
+
+    async function copyResult() {
+      const text = formatShareText();
+      try {
+        await navigator.clipboard.writeText(text);
+        state.statusMsg = "An kwafi sakamakon hukunci.";
+      } catch (_) {
+        state.statusMsg = "Ba a iya kwafa kai tsaye ba; yi amfani da Share.";
+      }
+      render();
+    }
+
+    function go(screen) {
+      state.statusMsg = "";
+      state.screen = screen;
+      render();
+    }
 
     function render() {
       if (state.screen === "home") {
+        const starCells = STARLIGHT_PATTERN.map(v => v === 1
+          ? `<div class="starlight-cell"><img src="Starlight.png" alt="Starlight" onerror="this.style.display='none'"></div>`
+          : `<div class="starlight-cell"></div>`
+        ).join("");
+
         const installBtn = state.deferredInstallPrompt
           ? `<button class="btn btn-outline-gold" onclick="installApp()">Install App a Waya</button>`
           : state.isInstalled
@@ -373,8 +479,8 @@
 
         app.innerHTML = `
           <div class="title-hero">KUNDIN<br>BINCIKEN RAMLI</div>
-          <div class="stars-preview">✦ ✦ ✦ ✦</div>
-          <div class="stack" style="margin-top:20px;">
+          <div class="starlight-grid">${starCells}</div>
+          <div class="stack" style="margin-top:12px;">
             <button class="btn btn-purple" onclick="go('cats')">Fara Bincike</button>
             <button class="btn" onclick="go('history')">Binciken da Aka Yi (${state.history.length})</button>
             <button class="btn" onclick="go('about')">Game da Ramli</button>
@@ -400,23 +506,27 @@
           <div class="stack">${qs}</div>
         `;
       } else if (state.screen === "diamonds") {
-        const cells = state.clicks.map((v, i) =>
-          `<div class="diamond ${v ? 'picked' : ''}" onclick="pickDiamond(${i})">${v ? '✓' : i + 1}</div>`
-        ).join("");
+        const cells = state.clicks.map((v, i) => `
+          <div class="diamond-cell ${v ? 'picked' : ''}" onclick="pickDiamond(${i})">
+            <img src="diamond.png" alt="diamond" onerror="this.style.display='none'">
+            <span class="diamond-num">${i + 1}</span>
+          </div>
+        `).join("");
         app.innerHTML = `
           <div class="topbar"><button class="btn btn-small" onclick="go('home')">Baya</button><span class="gold">${state.rukuni}</span><span></span></div>
-          <div class="card"><strong>"${state.tambaya}"</strong><div class="muted" style="margin-top:6px;">Ka natsu sannan ka taba taurari 16 sannu-sannu.</div></div>
+          <div class="card"><strong>"${state.tambaya}"</strong></div>
           <div class="diamond-grid">${cells}</div>
+          <div class="gold" style="text-align:center;font-size:14px;">Ka natsu akan tambayarka sannan ka taba wadannan alamar tauraruwar Star din guda 16 randomly.</div>
         `;
       } else if (state.screen === "spread") {
         const box = (n) => {
           const code = state.gidaje[n] || "1111";
           const name = DICTIONARY_TAURARI[code]?.suna || "Babu";
-          return `<div class="g-box" onclick="state.selectedHouse=${n};go('house')"><div>G${n}</div><div class="g-dots">${dotsFor(code)}</div><div>${name.slice(0, 9)}</div></div>`;
+          return `<div class="g-box" onclick="state.selectedHouse=${n};go('house')"><div>G${n}</div><div class="g-dots">${dotsFor(code)}</div><div>${name.slice(0, 10)}</div></div>`;
         };
         app.innerHTML = `
-          <div class="topbar"><button class="btn btn-small" onclick="go('home')">Farko</button><span class="gold">TAURARI SPREAD</span><button class="btn btn-small btn-gold" onclick="saveHistory();go('verdict')">Hukunci</button></div>
-          <div class="muted" style="text-align:center;">"${state.tambaya}" — Taba kowane gida don ganin bayani.</div>
+          <div class="topbar"><button class="btn btn-small" onclick="go('home')">Farko</button><span class="gold">TAURARI SPREAD (PYRAMID)</span><button class="btn btn-small btn-gold" onclick="saveHistory();go('verdict')">Hukunci</button></div>
+          <div class="muted" style="text-align:center;">"${state.tambaya}"</div>
           <div class="pyramid">
             <div class="row-8">${[8,7,6,5,4,3,2,1].map(box).join("")}</div>
             <div class="row-4">${[12,11,10,9].map(box).join("")}</div>
@@ -424,6 +534,8 @@
             <div class="row-1">${box(15)}</div>
             <div class="row-1">${box(16)}</div>
           </div>
+          <button class="btn btn-gold" onclick="saveHistory();go('verdict')">Duba Hukunci (Offline)</button>
+          <button class="btn" onclick="go('home')">Koma Shafi na Farko</button>
         `;
       } else if (state.screen === "house") {
         const n = state.selectedHouse;
@@ -431,7 +543,7 @@
         const info = DICTIONARY_TAURARI[code] || { suna: "Babu", halitte: "Babu", hali: "" };
         const [gName, gMean] = MAANONIN_GIDAJE[n];
         app.innerHTML = `
-          <div class="topbar"><button class="btn btn-small" onclick="go('spread')">Baya</button><span class="gold">GIDA NA ${n}</span><span></span></div>
+          <div class="topbar"><button class="btn btn-small" onclick="go('spread')">Baya</button><span class="gold">BAYANIN GIDA NA ${n}</span><span></span></div>
           <div class="card" style="text-align:center;">
             <div class="g-dots" style="font-size:24px;color:var(--purple);">${dotsFor(code)}</div>
             <h3 class="gold" style="margin:10px 0 4px;">${info.suna}</h3>
@@ -444,9 +556,15 @@
         const blocks = buildInterpretation().map(([t, p]) =>
           `<div class="card"><div class="gold" style="font-weight:700;margin-bottom:6px;">${t}</div><div>${p}</div></div>`
         ).join("");
+        const statusHtml = state.statusMsg ? `<div class="status-msg">${state.statusMsg}</div>` : "";
         app.innerHTML = `
           <div class="topbar"><button class="btn btn-small" onclick="go('spread')">Spread</button><span class="gold">HUKUNCIN OFFLINE</span><button class="btn btn-small" onclick="go('home')">Farko</button></div>
+          ${statusHtml}
           <div class="stack">${blocks}</div>
+          <div class="grid-2">
+            <button class="btn btn-gold" onclick="shareResult()">Share (Internet)</button>
+            <button class="btn btn-outline-gold" onclick="copyResult()">Kwafa Hukunci</button>
+          </div>
         `;
       } else if (state.screen === "history") {
         const rows = state.history.length
@@ -462,14 +580,14 @@
             `).join("")
           : `<div class="card">Babu wani bincike da aka adana tukunna.</div>`;
         app.innerHTML = `
-          <div class="topbar"><button class="btn btn-small" onclick="go('home')">Baya</button><span class="gold">TARIHI</span><span></span></div>
+          <div class="topbar"><button class="btn btn-small" onclick="go('home')">Baya</button><span class="gold">BINCIKEN DA AKA YI</span><span></span></div>
           <div class="stack">${rows}</div>
         `;
       } else if (state.screen === "about") {
         app.innerHTML = `
-          <div class="topbar"><button class="btn btn-small" onclick="go('home')">Baya</button><span class="gold">GAME DA RAMLI</span><span></span></div>
+          <div class="topbar"><button class="btn btn-small" onclick="go('home')">Baya</button><span class="gold">GAME DA MANHAJAR</span><span></span></div>
           <div class="card">
-            <p>Wannan shafin yanar gizo na <strong>Kundin Binciken Ramli</strong> yana aiki a matsayin PWA (Progressive Web App) kuma ana iya yi masa install a waya.</p>
+            <p>Wannan Manhaja ce ta zamani (Offline) da aka gina ta domin gudanar da lissafi da binciken ilimin Ramli cikin sauki, sauri da kuma sirri.</p>
             <p class="muted">(c) AdvanceIT 2024-2026 By OIM (Famsud)</p>
           </div>
         `;
@@ -482,7 +600,7 @@
       render();
       if (state.clicks.every(x => x !== 0)) {
         computeSpread();
-        setTimeout(() => go("spread"), 250);
+        setTimeout(() => go("spread"), 300);
       }
     }
 
